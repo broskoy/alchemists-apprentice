@@ -84,22 +84,25 @@ svg {
 
 /* ---------- Menu ---------- */
 
+/* Sizes in cqh follow the height of the menu, so it fills tall screens and still fits short ones. */
 #menu {
+  container-type: size;
   height: 100%;
   overflow-y: auto;
   display: grid;
-  padding: 24px 16px;
+  padding: 0 16px;
 }
 #menu > div {
   margin: auto;
   width: 100%;
   max-width: 440px;
   display: grid;
-  gap: 12px;
+  gap: clamp(8px, 4cqh - 12.5px, 18px);
+  padding-block: clamp(14px, 6cqh - 19px, 24px);
 }
 h1 {
   font:
-    400 46px/1.05 Caprasimo,
+    400 clamp(30px, 11cqh - 31px, 46px) / 1.05 Caprasimo,
     Georgia,
     serif;
   margin: 0;
@@ -107,7 +110,7 @@ h1 {
 }
 #art {
   display: grid;
-  grid-template-columns: repeat(4, 64px);
+  grid-template-columns: repeat(4, clamp(32px, 20cqh - 78px, 64px));
   justify-content: center;
   gap: 10px;
   padding-bottom: 3px;
@@ -115,7 +118,7 @@ h1 {
   box-shadow: 0 5px 0 var(--wood2);
 }
 #menu p {
-  margin: 6px 0 0;
+  margin: 0;
   text-align: center;
 }
 h2 {
@@ -123,7 +126,7 @@ h2 {
     400 22px/1.1 Caprasimo,
     Georgia,
     serif;
-  margin: 6px 0 0;
+  margin: 0;
 }
 #sizes {
   display: grid;
@@ -140,7 +143,7 @@ h2 {
   background: var(--no);
 }
 #sizes svg {
-  width: 44px;
+  width: clamp(38px, 4cqh + 15px, 44px);
   margin: auto;
 }
 .big {
@@ -165,35 +168,6 @@ h2 {
 }
 .three {
   grid-template-columns: repeat(3, 1fr);
-}
-/* Short screens, such as a phone with its browser bars showing. */
-@media (max-height: 700px) {
-  #menu {
-    padding-block: 14px;
-  }
-  #menu > div {
-    gap: 10px;
-  }
-  #art {
-    grid-template-columns: repeat(4, 48px);
-  }
-  h1 {
-    font-size: 36px;
-  }
-  h2 {
-    margin-top: 0;
-  }
-  #sizes svg {
-    width: 38px;
-  }
-}
-@media (max-height: 600px) {
-  #art {
-    grid-template-columns: repeat(4, 32px);
-  }
-  h1 {
-    font-size: 30px;
-  }
 }
 
 /* ---------- Game board ---------- */
