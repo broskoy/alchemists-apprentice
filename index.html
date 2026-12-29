@@ -31,7 +31,7 @@
       <div>
         <div id="art" aria-hidden="true"></div>
         <h1>Alchemist’s Apprentice</h1>
-        <p>Find the hidden row of potions, each mixed from two ingredients.</p>
+        <p id="tagline">Find the hidden row of potions, each mixed from two ingredients.</p>
         <div id="saved" hidden>
           <p id="savedText"></p>
           <div class="two">
@@ -40,28 +40,18 @@
         </div>
         <h2>Choose a size</h2>
         <div id="sizes"></div>
-        <div id="opts">
-          <button id="optSelf" role="switch">
-            <span>Self potions<small>An ingredient can mix with itself</small></span
-            ><i></i>
-          </button>
-          <button id="optSwap" role="switch">
-            <span>Swap indicator<small>Shows potions in the wrong slot</small></span
-            ><i></i>
-          </button>
+        <div class="three">
+          <button id="bookBtn">Book</button><button id="rulesBtn">Guide</button
+          ><button id="optionsBtn">Options</button>
         </div>
         <button id="new" class="hot big">Start</button>
-        <div class="two">
-          <button id="bookBtn" class="big">Potion book<small id="count"></small></button
-          ><button id="rulesBtn" class="big">How to play</button>
-        </div>
       </div>
     </div>
 
     <div id="game" hidden>
       <header>
         <div class="wrap">
-          <button id="back">Menu</button><span id="where"></span><button id="rulesBtn2">Rules</button>
+          <button id="back">Menu</button><span id="where"></span><button id="rulesBtn2">Guide</button>
         </div>
       </header>
       <main id="main">
@@ -97,7 +87,7 @@
         <div class="wrap">
           <button id="bookBack">Menu</button>
           <h2>Potion book</h2>
-          <button id="backupBtn">Backup</button>
+          <span></span>
         </div>
       </header>
       <div id="shelves">
@@ -109,7 +99,7 @@
       </div>
     </div>
 
-    <dialog id="rules" aria-label="How to play">
+    <dialog id="rules" aria-label="Guide">
       <div id="pages" tabindex="-1">
         <section>
           <h2>Find the hidden row</h2>
@@ -172,7 +162,7 @@
           </div>
         </section>
         <section>
-          <h2>Two options on the menu</h2>
+          <h2>Change the challenge</h2>
           <div class="mid">
             <div class="set">
               <div class="pic">
@@ -186,7 +176,10 @@
                 <span>On</span><span data-result="move:4,6"></span><span>Off</span
                 ><span data-result="no:4,6"></span>
               </div>
-              <p><b>Swap indicator:</b> when off, you never see wrong slot, only what that slot shares.</p>
+              <p>
+                <b>Swap indicator:</b> when off, you never see wrong slot, only what that slot shares. Both
+                are in Options.
+              </p>
             </div>
           </div>
         </section>
@@ -211,21 +204,36 @@
       </div>
       <button aria-label="Close" id="skip" data-close>✕</button>
     </dialog>
-    <dialog id="backup" aria-labelledby="backupTitle">
-      <h2 id="backupTitle">Backup</h2>
-      <p>Your medals and potions as a short code. Use it to move them to another device or browser.</p>
-      <label for="codeOut">Your code</label><textarea id="codeOut" readonly></textarea
-      ><button id="codeCopy">Copy code</button> <label for="codeIn">Load a code</label
-      ><textarea
-        id="codeIn"
-        placeholder="Paste it here"
-        autocomplete="off"
-        autocapitalize="off"
-        spellcheck="false"
-      ></textarea
-      ><button id="codeLoad">Add to my progress</button>
+    <dialog id="options" aria-labelledby="optionsTitle">
+      <h2 id="optionsTitle">Options</h2>
+      <div id="opts">
+        <button id="optSelf" role="switch">
+          <span>Self potions<small>An ingredient can mix with itself</small></span
+          ><i></i>
+        </button>
+        <button id="optSwap" role="switch">
+          <span>Swap indicator<small>Shows potions in the wrong slot</small></span
+          ><i></i>
+        </button>
+      </div>
+      <p class="hint">Changes apply to your next game.</p>
+      <h3>Backup</h3>
+      <p>Use this code to move your medals and potions to another device or browser.</p>
+      <div class="field">
+        <input id="codeOut" aria-label="Your backup code" readonly /><button id="codeCopy">Copy</button>
+      </div>
+      <div class="field">
+        <input
+          id="codeIn"
+          aria-label="Load a backup code"
+          placeholder="Paste a code"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+        /><button id="codeLoad">Load</button>
+      </div>
       <p id="backupNote" role="status"></p>
-      <button data-close class="hot">Close</button>
+      <button data-close class="hot big">Close</button>
     </dialog>
     <dialog id="card" aria-labelledby="cardName">
       <div id="cardArt"></div>

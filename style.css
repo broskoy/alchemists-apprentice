@@ -143,59 +143,6 @@ h2 {
   width: 44px;
   margin: auto;
 }
-#opts {
-  background: var(--deep);
-  border-radius: 14px;
-  padding: 2px 14px;
-}
-#opts button {
-  display: grid;
-  grid-template-columns: 1fr 52px;
-  gap: 12px;
-  align-items: center;
-  width: 100%;
-  min-height: 56px;
-  padding: 6px 0;
-  background: none;
-  text-align: left;
-  border-radius: 0;
-  font-size: 16px;
-}
-#opts button + button {
-  border-top: 2px solid #ffffff14;
-}
-#opts small {
-  display: block;
-  font:
-    500 14px/1.3 Figtree,
-    system-ui,
-    sans-serif;
-  color: var(--soft);
-  margin-top: 3px;
-}
-#opts i {
-  width: 52px;
-  height: 30px;
-  border-radius: 15px;
-  background: var(--no);
-  padding: 3px;
-  transition: background 0.15s;
-}
-#opts i::after {
-  content: "";
-  display: block;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--ink);
-  transition: transform 0.15s;
-}
-#opts [aria-checked="true"] i {
-  background: var(--on);
-}
-#opts [aria-checked="true"] i::after {
-  transform: translateX(22px);
-}
 .big {
   min-height: 54px;
   font-size: 18px;
@@ -210,18 +157,40 @@ h2 {
 #saved p {
   margin: 0;
 }
-#bookBtn small {
-  display: block;
-  font:
-    500 14px/1.2 Figtree,
-    system-ui,
-    sans-serif;
-  margin-top: 3px;
-}
-.two {
+.two,
+.three {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
+}
+.three {
+  grid-template-columns: repeat(3, 1fr);
+}
+/* Short screens, such as a phone with its browser bars showing. */
+@media (max-height: 700px) {
+  #menu {
+    padding-block: 14px;
+  }
+  #menu > div {
+    gap: 10px;
+  }
+  #art {
+    grid-template-columns: repeat(4, 48px);
+  }
+  h1 {
+    font-size: 36px;
+  }
+  h2 {
+    margin-top: 0;
+  }
+  #sizes svg {
+    width: 38px;
+  }
+}
+@media (max-height: 600px) {
+  #art {
+    display: none;
+  }
 }
 
 /* ---------- Game board ---------- */
@@ -397,7 +366,7 @@ footer {
   width: 50px;
 }
 
-/* ---------- Potion book and backup ---------- */
+/* ---------- Potion book ---------- */
 
 #book {
   height: 100%;
@@ -407,35 +376,6 @@ footer {
 #book h2 {
   margin: 0;
   font-size: 22px;
-}
-#backupBtn {
-  padding: 0 6px;
-}
-#backup label {
-  display: block;
-  font-weight: 700;
-  margin: 16px 0 6px;
-}
-#backup textarea {
-  display: block;
-  width: 100%;
-  height: 76px;
-  resize: none;
-  border: 0;
-  border-radius: 10px;
-  padding: 10px;
-  margin-bottom: 8px;
-  background: var(--wall);
-  color: var(--ink);
-  font:
-    500 16px/1.4 ui-monospace,
-    Menlo,
-    monospace;
-  word-break: break-all;
-}
-#backupNote {
-  min-height: 24px;
-  font-weight: 700;
 }
 #shelves {
   overflow-y: auto;
@@ -677,4 +617,96 @@ dialog p {
 }
 dialog button {
   width: 100%;
+}
+
+/* ---------- Options ---------- */
+
+#opts {
+  background: #ffffff0d;
+  border-radius: 14px;
+  padding: 2px 14px;
+}
+#opts button {
+  display: grid;
+  grid-template-columns: 1fr 52px;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 56px;
+  padding: 6px 0;
+  background: none;
+  text-align: left;
+  border-radius: 0;
+  font-size: 16px;
+}
+#opts button + button {
+  border-top: 2px solid #ffffff14;
+}
+#opts small {
+  display: block;
+  font:
+    500 14px/1.3 Figtree,
+    system-ui,
+    sans-serif;
+  color: var(--soft);
+  margin-top: 3px;
+}
+#opts i {
+  width: 52px;
+  height: 30px;
+  border-radius: 15px;
+  background: var(--no);
+  padding: 3px;
+  transition: background 0.15s;
+}
+#opts i::after {
+  content: "";
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--ink);
+  transition: transform 0.15s;
+}
+#opts [aria-checked="true"] i {
+  background: var(--on);
+}
+#opts [aria-checked="true"] i::after {
+  transform: translateX(22px);
+}
+#options .hint {
+  color: var(--soft);
+  margin-top: 8px;
+}
+h3 {
+  font:
+    400 22px/1.1 Caprasimo,
+    Georgia,
+    serif;
+  margin: 18px 0 6px;
+}
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 76px;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.field input {
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  padding: 0 12px;
+  background: var(--wall);
+  color: var(--ink);
+  font:
+    500 16px ui-monospace,
+    Menlo,
+    monospace;
+}
+.field input::placeholder {
+  color: var(--soft);
+}
+#backupNote {
+  min-height: 24px;
+  font-weight: 700;
 }

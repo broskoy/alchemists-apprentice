@@ -140,9 +140,6 @@ function pickIngredients(size, withSelf, found) {
   return best;
 }
 
-// Best scores are kept apart for each combination of options.
-const bestKey = (size, { self, swap }) => size + (self ? '' : '-noself') + (swap ? '' : '-noswap');
-
 // Gold: solved in no more guesses than the code is long. Silver: solved.
 function medalFor(size, best) {
   if (!best) return '';
@@ -151,14 +148,13 @@ function medalFor(size, best) {
 
 // ---------- State ----------
 
-// The storage key is the game's first name. Renaming it would lose everyone's progress.
-const STORAGE_KEY = 'double-brew-1';
+const STORAGE_KEY = 'alchemists-apprentice';
 
 // Saved in full after every change:
 //   view: 'menu', 'game' or 'book'    n: size           set: ingredients in play
 //   code, guesses, tray (current guess), at (selected slot), done: '', 'won' or 'lost'
-//   self, swap: options of this game  opt: options chosen on the menu
-//   found: potions in the book        news: potions found by the last win    best: best scores by bestKey
+//   self, swap: options of this game  opt: options for the next game
+//   found: potions in the book        news: potions found by the last win    best: best score by size
 let state;
 let chosenSize = 4;
 let bookFilter = null;
@@ -285,16 +281,14 @@ function rememberFocus() {
 }
 
 function drawMenu() {
-  const { n, guesses, tray, done, best, found, opt } = state;
+  const { n, guesses, tray, done, best } = state;
   const inProgress = !done && (guesses.length > 0 || tray.some(Boolean));
   $('saved').hidden = !inProgress;
+  $('tagline').hidden = inProgress;
   $('savedText').textContent = `You have a size ${n} game open, on guess ${guesses.length + 1}.`;
   $('new').textContent = inProgress ? 'Start a new game' : 'Start';
-  $('optSelf').setAttribute('aria-checked', opt.self);
-  $('optSwap').setAttribute('aria-checked', opt.swap);
-  $('count').textContent = `${found.length} of ${ALL_POTIONS.length}`;
   $('sizes').innerHTML = SIZES.map((size) => {
-    const score = best[bestKey(size, opt)];
+    const score = best[size];
     const medal = medalFor(size, score);
     const label = medal ? `${medal} medal, best ${score}` : 'no medal yet';
     return `<button data-size="${size}" aria-pressed="${size === chosenSize}" aria-label="Size ${size}, ${label}">${medalPicture(size, medal)}</button>`;
@@ -447,11 +441,10 @@ function submitGuess() {
   const { n, code, tray, guesses, found, best } = state;
   guesses.push([...tray]);
   if (code.every((potion, i) => isSame(potion, tray[i]))) {
-    const key = bestKey(n, state);
     state.done = 'won';
     state.news = code.filter((potion) => !isFound(potion));
     found.push(...state.news.map((potion) => potion.join()));
-    best[key] = Math.min(best[key] ?? Infinity, guesses.length);
+    best[n] = Math.min(best[n] ?? Infinity, guesses.length);
   }
   state.at = 0;
   draw({ scroll: true });
@@ -480,16 +473,20 @@ function openPotion(potion) {
   $('card').showModal();
 }
 
-// ---------- Backup codes ----------
+// ---------- Options and backup codes ----------
 
-// AA1, then the found potions as 55 bits in hex, then the best score of each option pair and size in base 36.
-const SCORE_KEYS = [
-  { self: true, swap: true },
-  { self: false, swap: true },
-  { self: true, swap: false },
-  { self: false, swap: false },
-].flatMap((options) => SIZES.map((size) => bestKey(size, options)));
+function drawOptions() {
+  $('optSelf').setAttribute('aria-checked', state.opt.self);
+  $('optSwap').setAttribute('aria-checked', state.opt.swap);
+}
 
+function toggleOption(key) {
+  state.opt[key] = !state.opt[key];
+  drawOptions();
+  save();
+}
+
+// AA1, then the found potions as 55 bits in hex, then the best score of each size in base 36.
 function exportCode() {
   const bits = ALL_POTIONS.map((p) => (isFound(p) ? 1 : 0))
     .join('')
@@ -498,23 +495,23 @@ function exportCode() {
     .match(/.{4}/g)
     .map((b) => parseInt(b, 2).toString(16))
     .join('');
-  const scores = SCORE_KEYS.map((key) => Math.min(35, state.best[key] ?? 0).toString(36)).join('');
+  const scores = SIZES.map((size) => Math.min(35, state.best[size] ?? 0).toString(36)).join('');
   return `AA1-${potions}-${scores}`;
 }
 
 // Loading only ever adds: found potions are combined and the better score wins.
 function importCode(text) {
-  const match = /^AA1-([0-9a-f]{14})-([0-9a-z]{32})$/i.exec(text.replace(/\s/g, ''));
+  const match = /^AA1-([0-9a-f]{14})-([0-9a-z]{8})$/i.exec(text.replace(/\s/g, ''));
   if (!match) return null;
   const bits = [...match[1]].map((c) => parseInt(c, 16).toString(2).padStart(4, '0')).join('');
   const newPotions = ALL_POTIONS.filter((p, i) => bits[i] === '1' && !isFound(p));
   state.found.push(...newPotions.map((p) => p.join()));
 
   let betterScores = 0;
-  SCORE_KEYS.forEach((key, i) => {
+  SIZES.forEach((size, i) => {
     const score = parseInt(match[2][i], 36);
-    if (score > 0 && score < (state.best[key] ?? Infinity)) {
-      state.best[key] = score;
+    if (score > 0 && score < (state.best[size] ?? Infinity)) {
+      state.best[size] = score;
       betterScores++;
     }
   });
@@ -523,12 +520,13 @@ function importCode(text) {
 
 const setBackupNote = (text) => ($('backupNote').textContent = text);
 
-function openBackup() {
+function openOptions() {
+  drawOptions();
   $('codeOut').value = exportCode();
   $('codeIn').value = '';
   setBackupNote('');
-  $('backup').showModal();
-  $('backup').scrollTop = 0;
+  $('options').showModal();
+  $('options').scrollTop = 0;
 }
 
 async function copyCode() {
@@ -623,18 +621,11 @@ onPick('sizes', 'size', (value) => {
   chosenSize = Number(value);
   draw();
 });
-onClick('optSelf', () => {
-  state.opt.self = !state.opt.self;
-  draw();
-});
-onClick('optSwap', () => {
-  state.opt.swap = !state.opt.swap;
-  draw();
-});
 onClick('new', () => newGame(chosenSize, 'game', state.opt));
 onClick('resume', () => show('game'));
 onClick('reveal', giveUp);
 onClick('rulesBtn', openGuide);
+onClick('optionsBtn', openOptions);
 onClick('bookBtn', () => {
   bookFilter = null;
   show('book');
@@ -665,7 +656,9 @@ onPick('pickBase', 'ingredient', (value) => {
   draw();
 });
 onPickPotion('all', openPotion);
-onClick('backupBtn', openBackup);
+
+onClick('optSelf', () => toggleOption('self'));
+onClick('optSwap', () => toggleOption('swap'));
 onClick('codeCopy', copyCode);
 onClick('codeLoad', loadCode);
 

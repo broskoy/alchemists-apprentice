@@ -20,8 +20,8 @@ After each guess, every slot shows one of four results:
 - Codes are 3 to 10 potions long, drawn from 10 ingredients and 55 possible potions.
 - Solving a size earns a silver medal, or gold if you use no more guesses than it has slots.
 - Solved codes add their potions to the potion book.
-- Self potions and the wrong slot hint can each be turned off for a different challenge.
-- The potion book has a backup code for moving progress to another browser or device.
+- Self potions and the wrong slot hint can each be turned off in Options for a different challenge.
+- Options has a backup code for moving progress to another browser or device.
 
 ## Running it
 
