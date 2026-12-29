@@ -6,6 +6,11 @@ A code-breaking puzzle about mixing potions. Work out the hidden row of potions,
 
 **[Play it here](https://broskoy.github.io/alchemists-apprentice/)**
 
+<p>
+  <img src="images/menu.png" width="270" alt="The menu, with silver and gold medals on the sizes already solved">
+  <img src="images/game.png" width="270" alt="A game with 5 slots after three guesses, with the result under each potion">
+</p>
+
 ## How it works
 
 After each guess, every slot shows one of four results:
