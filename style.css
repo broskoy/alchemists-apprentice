@@ -85,7 +85,7 @@ svg {
 /* ---------- Menu ---------- */
 
 /* Sizes in cqh follow the height of the menu, so it fills tall screens and still fits short ones.
-   Any height left over is shared between the edges and the space around the title. */
+   Any height left over goes under the title. */
 #menu {
   container-type: size;
   height: 100%;
@@ -101,18 +101,17 @@ svg {
   display: flex;
   flex-direction: column;
   gap: clamp(8px, 4cqh - 12.5px, 18px);
-  padding-block: clamp(14px, 6cqh - 19px, 24px);
+  padding-block: clamp(14px, 7.2cqh - 26px, 36px);
 }
 h1 {
   font:
     400 clamp(30px, 11cqh - 31px, 46px) / 1.05 Caprasimo,
     Georgia,
     serif;
-  margin: auto 0;
+  margin: clamp(0px, 10cqh - 56px, 16px) 0 0;
   text-align: center;
 }
 #art {
-  margin-top: auto;
   display: grid;
   grid-template-columns: repeat(4, clamp(32px, 20cqh - 78px, 64px));
   justify-content: center;
@@ -128,7 +127,7 @@ h2 {
     serif;
   margin: 0;
 }
-/* The space under the title belongs to the open game. It stays empty without one. */
+/* The space above this belongs to the open game. It stays empty without one. */
 #menu h2 {
   margin-top: auto;
 }
@@ -149,9 +148,6 @@ h2 {
 #sizes svg {
   width: clamp(38px, 4cqh + 15px, 44px);
   margin: auto;
-}
-#new {
-  margin-bottom: auto;
 }
 .big {
   min-height: 54px;
