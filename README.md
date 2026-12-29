@@ -1,5 +1,7 @@
 # Alchemist's Apprentice
 
+![Five potions on a wooden shelf under the game's title](images/preview.png)
+
 A code-breaking puzzle about mixing potions. Work out the hidden row of potions, where each one is a mix of two ingredients.
 
 **[Play it here](https://broskoy.github.io/alchemists-apprentice/)**
@@ -19,9 +21,16 @@ After each guess, every slot shows one of four results:
 - Solving a size earns a silver medal, or gold if you use no more guesses than it has slots.
 - Solved codes add their potions to the potion book.
 - Self potions and the wrong slot hint can each be turned off for a different challenge.
+- The potion book has a backup code for moving progress to another browser or device.
 
 ## Running it
 
-The whole game is `index.html`, with no build step or dependencies. Open it in a browser. Progress is saved in the browser's local storage.
+Open `index.html` in a browser. There is no build step and nothing to install.
+
+- `index.html`: the page, the guide and the pop-ups
+- `style.css`: the look
+- `script.js`: the rules, drawing, saving and backup codes
+
+All the potions are drawn as SVG in code. To change an ingredient, edit its entry in `INGREDIENTS` at the top of `script.js`. Progress is saved in the browser's local storage.
 
 Inspired by a minigame in PvZ2 Gardendless.
