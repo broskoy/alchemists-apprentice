@@ -24,8 +24,8 @@
       href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@500;700;800&display=swap"
     />
     <!-- Raise both version numbers with every change, so browsers never mix old and new files. -->
-    <link rel="stylesheet" href="style.css?v=8" />
-    <script src="script.js?v=8" defer></script>
+    <link rel="stylesheet" href="style.css?v=9" />
+    <script src="script.js?v=9" defer></script>
   </head>
   <body>
     <div id="menu">
@@ -49,11 +49,6 @@
     </div>
 
     <div id="game" hidden>
-      <header>
-        <div class="wrap">
-          <button id="back">Menu</button><span id="where"></span><button id="rulesBtn2">Guide</button>
-        </div>
-      </header>
       <main id="main">
         <div class="wrap">
           <p id="none">No guesses yet. Fill every slot below, then press Guess.</p>
@@ -67,7 +62,16 @@
             <div id="tray" class="slots"></div>
             <div id="bases" class="bases"></div>
             <div class="acts">
-              <button id="clear">Clear</button>
+              <button id="back" aria-label="Menu">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5M10 20v-5.5h4V20" />
+                </svg>
+              </button>
+              <button id="clear" aria-label="Clear">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 6.5h16M9 6.5V4h6v2.5M6 6.5 7 20h10l1-13.5M10 10.5v6M14 10.5v6" />
+                </svg>
+              </button>
               <button id="go" class="hot">Guess</button>
             </div>
           </div>

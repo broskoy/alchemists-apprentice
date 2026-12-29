@@ -179,7 +179,7 @@ h2 {
 #game {
   height: 100%;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) auto;
 }
 header {
   background: var(--deep);
@@ -190,12 +190,6 @@ header .wrap {
   grid-template-columns: 76px 1fr 76px;
   align-items: center;
   text-align: center;
-}
-#where {
-  font:
-    400 20px/1.1 Caprasimo,
-    Georgia,
-    serif;
 }
 main {
   overflow-y: auto;
@@ -310,11 +304,21 @@ footer {
 }
 .acts {
   display: grid;
-  grid-template-columns: 1fr 2fr;
+  grid-template-columns: 50px 50px 1fr;
   gap: 8px;
 }
 .acts button {
   min-height: 50px;
+  padding: 0;
+}
+.acts svg {
+  width: 26px;
+  margin: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .acts .hot {
   font-size: 18px;

@@ -304,7 +304,6 @@ function drawGame() {
   const count = guesses.length;
   const layout = `--n:${n};--c:${columns(n)}`;
 
-  $('where').textContent = done ? `Size ${n}` : `Size ${n}, guess ${count + 1}`;
   $('none').hidden = count > 0 || done !== '';
   const shelves = guesses.map((guess, i) => shelf(guess, judge(code, guess, swap), i + 1, layout));
   if (done === 'lost')
@@ -667,7 +666,6 @@ for (const id of ['back', 'toMenu']) {
     show('menu');
   });
 }
-onClick('rulesBtn2', openGuide);
 onPickPotion('board', placePotion);
 onPick('tray', 'slot', (value) => {
   state.at = Number(value);
