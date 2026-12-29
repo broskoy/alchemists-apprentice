@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Alchemist's Apprentice</title>
+<meta name="claude:search" content="Alchemist's Apprentice is a code-breaking puzzle game in the style of Mastermind and Wordle. The player deduces a hidden row of potions, each mixed from two ingredients, using feedback on every slot: correct, wrong slot, one shared ingredient, or nothing shared. Sizes run from 3 to 10, with toggles for self-mixed potions and the wrong slot hint. Silver and gold medals mark solved sizes, and a potion book fills up as the player finds all 55 mixes. It looks like coloured flasks on wooden shelves against a stone wall.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--wall:#4a4640;--deep:#2e2a26;--ink:#f6ecd8;--soft:#cfc3ae;--wood:#a8683a;--wood2:#74431f;--plank:#6d4a30;--hot:#ecd9ae;--on:#93b866;--yes:#a9d27e;--move:#f3c94f;--half:#a3c1ee;--no:#5f5a52}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--wall) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='112'%3E%3Cpath fill='%23fff' fill-opacity='.025' d='M0 0h96v56H0zM40 56h84v56H40z'/%3E%3Cpath fill='none' stroke='%23000' stroke-opacity='.13' stroke-width='3' d='M0 1.500h160M0 57.500h160M96 0v56M1.500 0v56M40 56v56M124 56v56'/%3E%3C/svg%3E");color:var(--ink);font:500 16px/1.45 Figtree,system-ui,sans-serif;overflow:hidden}
+.wrap{max-width:860px;margin:auto}
+button{font:700 15px/1.1 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--plank);border:0;border-radius:10px;min-height:44px;padding:0 13px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}
+button.hot{background:var(--hot);color:#2b2118}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+svg{display:block;width:100%;height:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#menu{height:100%;overflow-y:auto;display:grid;padding:24px 16px}
+#menu>div{margin:auto;width:100%;max-width:440px;display:grid;gap:12px}
+h1{font:400 46px/1.05 Caprasimo,Georgia,serif;margin:0;text-align:center}
+.art{display:grid;grid-template-columns:repeat(4,64px);justify-content:center;gap:10px;padding-bottom:3px;border-bottom:9px solid var(--wood);box-shadow:0 5px 0 var(--wood2)}
+#menu p{margin:6px 0 0;text-align:center}
+h2{font:400 22px/1.1 Caprasimo,Georgia,serif;margin:6px 0 0}
+#sizes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#sizes button{background:var(--deep);padding:6px 4px 4px;border:3px solid transparent}
+#sizes button[aria-pressed=true]{border-color:var(--ink);background:var(--no)}
+#sizes svg{width:44px;margin:auto}
+#opts{background:var(--deep);border-radius:14px;padding:2px 14px}
+#opts button{display:grid;grid-template-columns:1fr 52px;gap:12px;align-items:center;width:100%;min-height:56px;padding:6px 0;background:none;text-align:left;border-radius:0;font-size:16px}
+#opts button+button{border-top:2px solid #ffffff14}
+#opts small{display:block;font:500 14px/1.3 Figtree,system-ui,sans-serif;color:var(--soft);margin-top:3px}
+#opts i{width:52px;height:30px;border-radius:15px;background:var(--no);padding:3px;transition:background .15s}
+#opts i::after{content:'';display:block;width:24px;height:24px;border-radius:50%;background:var(--ink);transition:transform .15s}
+#opts [aria-checked=true] i{background:var(--on)}
+#opts [aria-checked=true] i::after{transform:translateX(22px)}
+.big{min-height:54px;font-size:18px}
+#saved{display:grid;gap:8px;background:var(--deep);border-radius:14px;padding:14px}
+#saved p{margin:0}
+#bookBtn small{display:block;font:500 14px/1.2 Figtree,system-ui,sans-serif;margin-top:3px}
+#news{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:14px}
+#news p{width:100%;margin:0;font-weight:700}
+#news button{background:var(--wall);padding:5px;width:50px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+</style>
+<div id="menu"><div>
+  <div id="art" class="art" aria-hidden="true"></div>
+  <h1>Alchemist’s Apprentice</h1>
+  <p>Find the hidden row of potions, each mixed from two ingredients.</p>
+  <div id="saved" hidden><p id="savedText"></p><div class="two"><button id="reveal">Give up</button><button id="resume" class="hot">Continue</button></div></div>
+  <h2>Choose a size</h2>
+  <div id="sizes"></div>
+  <div id="opts">
+    <button id="optSelf" role="switch"><span>Self potions<small>An ingredient can mix with itself</small></span><i></i></button>
+    <button id="optSwap" role="switch"><span>Swap indicator<small>Shows potions in the wrong slot</small></span><i></i></button>
+  </div>
+  <button id="new" class="hot big">Start</button>
+  <div class="two"><button id="bookBtn" class="big">Potion book<small id="count"></small></button><button id="rulesBtn" class="big">How to play</button></div>
+</div></div>
+
+<style>
+#game{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+header{background:var(--deep);padding:8px 16px}
+header .wrap{display:grid;grid-template-columns:76px 1fr 76px;align-items:center;text-align:center}
+#where{font:400 20px/1.1 Caprasimo,Georgia,serif}
+main{overflow-y:auto;padding:14px 16px 0}
+.row{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;align-items:center;margin-bottom:14px}
+.row>b{font:400 20px Caprasimo,Georgia,serif;text-align:center;color:var(--soft)}
+.slots{display:grid;grid-template-columns:repeat(var(--c),minmax(0,64px));gap:6px;padding-bottom:9px;border-bottom:7px solid var(--wood);box-shadow:0 4px 0 var(--wood2)}
+.cell{border-radius:10px;padding:5px 5px 3px;color:#241d17;text-align:center;min-height:0;font:800 15px/1.25 Figtree,system-ui,sans-serif;display:block;width:100%}
+.cell svg{max-width:42px;margin:auto}
+.yes{background:var(--yes)}.move{background:var(--move)}.half{background:var(--half)}.no{background:var(--no);color:var(--ink)}
+#none{text-align:center;color:var(--soft);margin:24px 0}
+#tray{justify-content:center}
+#tray button{background:var(--wall);padding:5px;min-height:62px;border:3px solid transparent}
+#tray button[aria-pressed=true]{border-color:var(--hot);background:#fbf6e933}
+#tray svg{max-width:42px;margin:auto}
+@media(min-width:660px){.slots,.bases{--c:var(--n)!important}}
+</style>
+<div id="game" hidden>
+<header><div class="wrap"><button id="back">Menu</button><span id="where"></span><button id="rulesBtn2">Rules</button></div></header>
+<main id="main"><div class="wrap">
+  <p id="none">No guesses yet. Fill every slot below, then press Guess.</p>
+  <div id="board"></div>
+</div></main>
+
+<style>
+footer{background:var(--deep);padding:12px 16px 14px;border-radius:20px 20px 0 0;max-height:72vh;overflow-y:auto}
+.bases{display:grid;grid-template-columns:repeat(var(--c),minmax(0,64px));justify-content:center;gap:6px;margin:14px 0 12px}
+.bases button{padding:0;font-size:18px;font-weight:800;min-height:48px;box-shadow:inset 0 -5px 0 #0003}
+.acts{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+.acts button{min-height:50px}
+.acts .hot{font-size:18px}
+#over{text-align:center}
+#msg{font:400 22px/1.2 Caprasimo,Georgia,serif;margin:2px 0 12px}
+</style>
+<footer><div class="wrap">
+  <div id="play">
+    <div id="tray" class="slots"></div>
+    <div id="bases" class="bases"></div>
+    <div class="acts">
+      <button id="clear">Clear</button>
+      <button id="go" class="hot">Guess</button>
+    </div>
+  </div>
+  <div id="over" hidden><p id="msg"></p><div id="news"></div><div class="two"><button id="toMenu">Menu</button><button id="again" class="hot">Play again</button></div></div>
+</div></footer>
+</div>
+
+<style>
+#book{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)}
+#book h2{margin:0;font-size:22px}
+#shelves{overflow-y:auto;padding:14px 16px 24px}
+#pickBase{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#pickBase button{padding:4px;min-height:50px;border:3px solid transparent}
+#pickBase button[aria-pressed=true]{border-color:var(--ink)}
+#pickBase svg{width:30px;margin:auto}
+#about{margin:14px 0;text-align:center;font:400 22px/1.1 Caprasimo,Georgia,serif}
+#all{display:grid;grid-template-columns:repeat(auto-fill,minmax(60px,1fr));gap:8px 6px}
+#all button{background:var(--deep);padding:8px 4px}
+#all svg{width:42px;margin:auto}
+@media(min-width:660px){#pickBase{grid-template-columns:repeat(10,minmax(0,1fr))}}
+#card{text-align:center;max-width:340px}
+#card svg{width:170px;margin:0 auto 12px}
+.bases svg{width:32px;margin:auto}
+</style>
+<div id="book" hidden>
+  <header><div class="wrap"><button id="bookBack">Menu</button><h2>Potion book</h2><span></span></div></header>
+  <div id="shelves"><div class="wrap">
+    <div id="pickBase"></div>
+    <p id="about" aria-live="polite"></p>
+    <div id="all"></div>
+  </div></div>
+</div>
+
+<style>
+dialog{background:var(--deep);color:var(--ink);border:8px solid var(--wood);border-bottom-color:var(--wood2);border-radius:18px;padding:20px;width:min(520px,calc(100% - 32px));max-height:calc(100% - 32px);overflow-y:auto}
+dialog::backdrop{background:#14100dcc}
+dialog h2{font-size:28px;margin:0 0 10px}
+dialog p{margin:0 0 12px}
+#rules{padding:0;height:min(620px,calc(100% - 32px));max-width:460px;overflow:hidden}
+#rules[open]{display:grid;grid-template-rows:minmax(0,1fr) auto auto}
+#pages{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
+#pages::-webkit-scrollbar{display:none}
+#pages section{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;padding:22px 20px 8px;display:flex;flex-direction:column;text-align:center}
+#pages h2{font-size:27px;margin:0 36px 8px}
+#pages p{margin:0 auto;max-width:36ch}
+.mid{margin:auto 0;padding:12px 0;display:grid;gap:18px}
+.pic{display:flex;justify-content:center;align-items:center;gap:10px}
+.pic [data-f],.pic [data-d]{width:64px;background:var(--wall);border-radius:12px;padding:8px}
+.pic [data-i]{width:58px;height:58px;border-radius:12px;padding:10px;box-shadow:inset 0 -5px 0 #0003}
+.pic [data-c],#pages li [data-c]{width:56px;flex:none}
+.pic [data-m]{width:58px}
+.pic b{font-size:30px;line-height:1}
+.pic .ok{color:var(--yes)}.pic .bad{color:#f08a72}
+.pic.big2 [data-f]{width:92px}
+.plank{border-bottom:8px solid var(--wood);box-shadow:0 4px 0 var(--wood2);padding-bottom:10px;margin:0 12px}
+#pages .set{background:#ffffff0d;border-radius:14px;padding:14px 10px;display:grid;gap:10px}
+#pages ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;text-align:left}
+#pages li{display:flex;gap:14px;align-items:center;line-height:1.3}
+#pages li [data-c]{width:46px}
+#dots{display:flex;justify-content:center}
+#dots button{width:36px;min-height:36px;padding:0;background:none;display:grid;place-items:center}
+#dots button::after{content:'';width:10px;height:10px;border-radius:5px;background:#ffffff40}
+#dots [aria-current=true]::after{width:22px;background:var(--hot)}
+#turn{padding:4px 20px 18px}
+#skip{position:absolute;top:10px;right:10px;width:44px;padding:0;background:none;font-size:20px;z-index:1}
+.keys{display:none}
+@media(hover:hover){.keys{display:block}}
+dialog button{width:100%}
+</style>
+<dialog id="rules" aria-label="How to play">
+  <div id="pages" tabindex="-1">
+    <section><h2>Find the hidden row</h2>
+      <div class="mid"><div class="pic plank"><span data-d></span><span data-d></span><span data-d></span></div>
+      <p>Every slot hides a potion. Fill all the slots, press Guess, and use the results to work out the code.</p></div></section>
+    <section><h2>Mix two ingredients</h2>
+      <div class="mid"><div class="pic"><span data-i="0"></span><b>+</b><span data-i="1"></span></div><div class="pic"><b>↓</b></div><div class="pic big2"><span data-f="0,1"></span></div>
+      <p>Tap a slot, then two ingredients. The order doesn’t matter.</p></div></section>
+    <section><h2>Read the results</h2>
+      <div class="mid"><div class="pic"><span>If this is hidden in the slot:</span><span data-f="0,1"></span></div>
+      <ul>
+        <li><span data-c="yes:0,1"></span><span><b>Correct.</b> Same potion, same slot.</span></li>
+        <li><span data-c="half:0,3"></span><span><b>One shared.</b> One ingredient is right.</span></li>
+        <li><span data-c="no:2,9"></span><span><b>Nothing shared.</b> Neither ingredient is in this slot.</span></li>
+        <li><span data-c="move:4,6"></span><span><b>Wrong slot.</b> This potion is in the code, but in another slot.</span></li>
+      </ul></div></section>
+    <section><h2>No duplicates in the code</h2>
+      <div class="mid"><div class="set"><div class="pic"><span data-f="2,7"></span><span data-f="2,7"></span><b class="bad">✕</b></div><p>The hidden code never has the same potion twice.</p></div>
+      <div class="set"><div class="pic"><span data-f="2,7"></span><span data-f="2,7"></span><b class="ok">✓</b></div><p>Your guesses can. Tap a potion from an earlier guess to use it again.</p></div></div></section>
+    <section><h2>Two options on the menu</h2>
+      <div class="mid"><div class="set"><div class="pic"><span data-i="4"></span><b>+</b><span data-i="4"></span><b>→</b><span data-f="4,4"></span></div><p><b>Self potions:</b> an ingredient can also mix with itself.</p></div>
+      <div class="set"><div class="pic"><span>On</span><span data-c="move:4,6"></span><span>Off</span><span data-c="no:4,6"></span></div><p><b>Swap indicator:</b> when off, you never see wrong slot, only what that slot shares.</p></div></div></section>
+    <section><h2>Medals and potion book</h2>
+      <div class="mid"><div class="set"><div class="pic"><span data-m="5:silver"></span><span data-m="5:gold"></span></div><p>Silver for solving a size. Gold if you take no more guesses than it has slots.</p></div>
+      <div class="set"><div class="pic"><span data-d></span><b>→</b><span data-f="5,8"></span></div><p>Solve a code to add its potions to your book. Giving up reveals nothing.</p></div>
+      <p class="keys">Keyboard: numbers to mix, arrows to move, Backspace to clear, Enter to guess.</p></div></section>
+  </div>
+  <div id="dots"></div>
+  <div id="turn" class="two"><button id="prev">Back</button><button id="nextPage" class="hot" autofocus>Next</button></div>
+  <button id="skip" aria-label="Close">✕</button>
+</dialog>
+<dialog id="card" aria-labelledby="cardName">
+  <div id="cardArt"></div><h2 id="cardName"></h2><p id="cardMix"></p>
+  <button id="cardClose" class="hot big">Close</button>
+</dialog>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><clipPath id="fl"><path d="M15 3h10v13c7 2 12 7 12 14 0 9-7 15-17 15S3 39 3 30c0-7 5-12 12-14z"/></clipPath></svg>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+// Liquid colour of each ingredient, in the same order as ING.
+const INK=['#d7352b','#2b62d9','#f6c62f','#1f8048','#7d3fc2','#f08228','#5cd0e6','#f79cc4','#74472a','#ecebe4'];
+// One entry per ingredient: name, first word and last word for potion names, and its effect drawn around 0,0.
+const ING=[
+  ['Ember root','Burning','Flame','<path fill="#ffd24a" d="M0-7C5-3 6 0 5 3A5 5 0 0 1-5 3C-5 1-4 0-3-2C-2-1-1-1-1-2C-1-4-1-5 0-7z"/><path fill="#fff3c4" d="M0 0C3 3 2 6 0 6S-3 3 0 0z"/>'],
+  ['Moonwater','Moonlit','Tide','<path fill="#e6eeff" d="M2-7A7 7 0 1 0 7 3A6 6 0 0 1 2-7z"/>'],
+  ['Sunpetal','Sunlit','Bloom','<g fill="#e2571a"><circle cy="-4" r="2.9"/><circle cx="4" cy="-1" r="2.9"/><circle cx="2.4" cy="3.6" r="2.9"/><circle cx="-2.4" cy="3.6" r="2.9"/><circle cx="-4" cy="-1" r="2.9"/></g><circle r="2.3" fill="#fff6c9"/>'],
+  ['Fern moss','Mossy','Fern','<path fill="#b9f28c" d="M-6 6C-7-2-1-6 6-6C6 2 2 7-6 6z"/><path d="M-6 6L3-3" stroke="#1f6b3a" stroke-width="1.4"/>'],
+  ['Amethyst','Crystal','Shard','<path fill="#f3e6ff" d="M6.500-3.500L7 .5L3 6.500H0L3.500-1.500z"/><path fill="#cfa6fa" d="M-6.500-2L-3.500-.5L-1 6.500H-3.500L-7 1.500z"/><path fill="#e9d2ff" d="M0-8L3-3.500L1.500 6.500H-1.500L-3-3.500z"/><path fill="#b98af0" d="M0-8L3-3.500L1.500 6.500H0z"/>'],
+  ['Honey amber','Honeyed','Amber','<path fill="#7c2d00" d="M-7-6.500H7V-1A1.700 1.700 0 0 1 3.600-1V-2A1.100 1.100 0 0 0 1.400-2V5A1.900 1.900 0 0 1-2.400 5V-1A1 1 0 0 0-4.400-1V1A1.300 1.300 0 0 1-7 1z"/>'],
+  ['Frost salt','Frozen','Frost','<path fill="none" stroke="#0b4a78" stroke-width="1.7" stroke-linecap="round" d="M0-6.5V6.5M-5.6-3.2L5.6 3.2M-5.6 3.2L5.6-3.2M-2-5.5L0-3.5L2-5.5M-2 5.5L0 3.5L2 5.5"/>'],
+  ['Bubble coral','Bubbling','Foam','<g fill="#fff" stroke="#b3245f" stroke-width="1.3"><circle cx="-2" cy="2.5" r="3.7"/><circle cx="3.8" cy="-1.5" r="2.5"/><circle cx="-1.5" cy="-5" r="1.7"/></g>'],
+  ['Iron bark','Ironbound','Bark','<g fill="none" stroke="#efc08a" stroke-width="1.5"><circle r="6"/><circle r="3.3"/></g><circle r="1.1" fill="#efc08a"/>'],
+  ['Star dust','Starry','Dust','<path fill="#c08a00" d="M-1-5.500Q0 0 6 1Q0 2-1 7.500Q-2 2-7.500 1Q-2 0-1-5.500z"/><path fill="#c08a00" d="M4.500-7Q5-4.500 7.500-4Q5-3.500 4.500-1Q4-3.500 1.500-4Q4-4.500 4.500-7z"/>']
+];
+const potion=([a,b])=>a===b?'Pure '+ING[a][0].toLowerCase():ING[a][1]+' '+ING[b][2].toLowerCase();
+const icon=i=>`<svg viewBox="-9 -9 18 18" aria-hidden="true">${ING[i][3]}</svg>`;
+const FB={yes:['✓','correct'],move:['↔','wrong slot'],half:['½','one shared ingredient'],no:['✕','nothing shared']};
+const KEY='double-brew-1';
+let S, pick=4, opt={self:true,swap:true}, only=-1;
+
+const same=(a,b)=>a[0]===b[0]&&a[1]===b[1];
+const shares=(a,b)=>a.some(x=>b.includes(x));
+const name=m=>m.map(x=>ING[x][0]).join(' and ');
+const full=m=>m&&m.length===2;
+const shuffle=r=>{for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r};
+const ALL=ING.map((_,i)=>i);
+const isFound=m=>S.found.includes(m.join());
+// Every game draws its own ingredients. Of a few random sets it takes the one with the most potions still missing
+// from the book. The code itself is then drawn fairly, so the book gives nothing away.
+const TRIES=6;
+function pickSet(n,self,found){
+  let best,most=-1;
+  for(let t=0;t<TRIES;t++){
+    const set=shuffle(ALL.slice()).slice(0,n).sort((a,b)=>a-b), miss=allMixes(set,self).filter(m=>!found.includes(m.join())).length;
+    if(miss>most){most=miss;best=set}
+  }
+  return best;
+}
+function allMixes(set,self){return set.flatMap((a,i)=>set.slice(self?i:i+1).map(b=>[a,b]))}
+function judge(code,g,swap){return g.map((m,i)=>same(m,code[i])?'yes':swap&&code.some(c=>same(c,m))?'move':shares(m,code[i])?'half':'no')}
+const makeCode=(set,self)=>shuffle(allMixes(set,self)).slice(0,set.length);
+
+const GLASS='<path d="M15 3h10v13c7 2 12 7 12 14 0 9-7 15-17 15S3 39 3 30c0-7 5-12 12-14z" fill="none" stroke="#fbf6e9" stroke-width="2"/><path d="M12 3h16" stroke="#c98a55" stroke-width="5" stroke-linecap="round"/>';
+// Two colours swirl together, each side carries its ingredient's effect. A self potion is one colour with one large effect.
+function flask(m){
+  const [a,b]=m||[],col=i=>i===undefined?'#ffffff22':INK[i],at=(i,x,y,k)=>i===undefined?'':`<g transform="translate(${x} ${y}) scale(${k})">${ING[i][3]}</g>`;
+  const liquid=a===undefined||a===b?`<path fill="${col(a)}" d="M0 17h40v30H0z"/>`:`<path fill="${col(b)}" d="M0 17h40v30H0z"/><path d="M-3 17H20C9 25 31 37 20 50H-3z" style="fill:${col(a)}${b===undefined?'':`;stroke:color-mix(in oklab,${col(a)},${col(b)});stroke-width:3`}"/>`;
+  return `<svg viewBox="0 0 40 47" aria-hidden="true"><g clip-path="url(#fl)"><path fill="#ffffff55" d="M0 0h40v47H0z"/>${liquid}${a!==undefined&&a===b?at(a,20,31,1.6):at(a,11.5,32,.95)+at(b,28.5,29,.95)}</g>${GLASS}</svg>`;
+}
+// Best scores are kept apart for each combination of options.
+const bestKey=(n,o)=>n+(o.self?'':'-noself')+(o.swap?'':'-noswap');
+// Gold: solved in as many guesses as the code is long, or fewer. Silver: solved.
+const medal=(n,b)=>!b?'':b<=n?'gold':'silver';
+const METAL={'':['#1f1c19','#6b655c','#cfc3ae','#1f1c19'],silver:['#d3d7da','#969ca2','#30353a','#54708f'],gold:['#f2c64f','#b27f1c','#4a3000','#a23c2b']};
+function badge(n,t){
+  const [disc,rim,num,rib]=METAL[t];
+  return `<svg viewBox="0 0 48 54" aria-hidden="true"><path fill="${rib}" d="M12 30h11v23l-6-5-7 4zM25 30h11l2 22-7-4-6 5z"/><circle cx="24" cy="21" r="18.500" fill="${disc}" stroke="${rim}" stroke-width="3"/><circle cx="24" cy="21" r="13.500" fill="none" stroke="${rim}" stroke-width="1.200"/><text x="24" y="27.500" text-anchor="middle" font-size="19" font-weight="800" font-family="Figtree,sans-serif" fill="${num}">${n}</text></svg>`;
+}
+const dark='<svg viewBox="0 0 40 47" aria-hidden="true"><path d="M15 3h10v13c7 2 12 7 12 14 0 9-7 15-17 15S3 39 3 30c0-7 5-12 12-14z" fill="#171412" stroke="#5f5a52" stroke-width="2"/><path d="M12 3h16" stroke="#5f5a52" stroke-width="5" stroke-linecap="round"/><text x="20" y="36.500" text-anchor="middle" font-size="17" font-weight="800" font-family="Figtree,sans-serif" fill="#8b8477">?</text></svg>';
+const cols=n=>n<6?n:Math.ceil(n/2);
+const cell=(m,f,i)=>`<button class="cell ${f}" data-m="${m}" aria-label="Slot ${i+1}, ${name(m)}, ${FB[f][1]}">${flask(m)}${FB[f][0]}</button>`;
+const shelf=(g,f,label)=>`<div class="row"><b>${label}</b><div class="slots" style="--n:${S.n};--c:${cols(S.n)}">${g.map((m,i)=>cell(m,f[i],i)).join('')}</div></div>`;
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function draw(scroll){
+  $('menu').hidden=S.view!=='menu';$('game').hidden=S.view!=='game';$('book').hidden=S.view!=='book';
+  S.view==='menu'?drawMenu():S.view==='book'?drawBook():drawGame(scroll);
+  save();
+}
+function drawMenu(){
+  const live=!S.done&&(S.guesses.length||S.tray.some(Boolean));
+  $('saved').hidden=!live;
+  $('savedText').textContent=`You have a size ${S.n} game open, on guess ${S.guesses.length+1}.`;
+  $('new').textContent=live?'Start a new game':'Start';
+  $('optSelf').setAttribute('aria-checked',opt.self);$('optSwap').setAttribute('aria-checked',opt.swap);
+  $('count').textContent=`${S.found.length} of 55`;
+  $('sizes').innerHTML=[3,4,5,6,7,8,9,10].map(n=>{
+    const b=S.best[bestKey(n,opt)],t=medal(n,b);
+    return `<button data-n="${n}" aria-pressed="${n===pick}" aria-label="Size ${n}, ${t?t+' medal, best '+b:'no medal yet'}">${badge(n,t)}</button>`;
+  }).join('');
+}
+function drawBook(){
+  const list=allMixes(ALL,true).filter(m=>only<0||m.includes(only));
+  $('pickBase').innerHTML=ING.map((g,i)=>`<button data-b="${i}" aria-pressed="${i===only}" aria-label="${g[0]}" style="background:${INK[i]}">${icon(i)}</button>`).join('');
+  $('about').textContent=only<0?`${S.found.length} of 55 found`:ING[only][0];
+  $('all').innerHTML=list.map(m=>`<button data-m="${m}" aria-label="${isFound(m)?potion(m):'Not found yet'}">${isFound(m)?flask(m):dark}</button>`).join('');
+}
+function openCard(m){
+  const got=isFound(m), self=m[0]===m[1];
+  $('cardArt').innerHTML=got?flask(m):dark;$('cardName').textContent=got?potion(m):'Not found yet';
+  $('cardMix').textContent=!got?'Solve a code that contains this potion to reveal it.'+(self?' It only appears with self potions on.':'')
+    :self?`${ING[m[0]][0]}, twice`:`${ING[m[0]][0]} and ${ING[m[1]][0].toLowerCase()}`;
+  $('card').showModal();
+}
+function drawGame(scroll){
+  const {n,guesses,tray,at,done}=S, marks=guesses.map(g=>judge(S.code,g,S.swap)), k=guesses.length, c=tray[at], c0=c&&c.length===1?c[0]:-1;
+  $('where').textContent=`Size ${n}`+(done?'':`, guess ${k+1}`);
+  $('none').hidden=!!(k||done);
+  $('board').innerHTML=guesses.map((g,i)=>shelf(g,marks[i],i+1)).join('')+(done==='lost'?shelf(S.code,S.code.map(()=>'yes'),'='):'');
+  $('play').hidden=!!done;$('over').hidden=!done;
+  $('msg').textContent=done==='won'?`Solved in ${k}. `+(k<=n?'Gold medal!':`Silver medal. Gold needs ${n} or fewer.`):'The code is on the last shelf.';
+  $('news').hidden=!done||!S.news.length;
+  $('news').innerHTML=`<p>${S.news.length} new ${S.news.length===1?'potion':'potions'} in your book</p>`+S.news.map(m=>`<button data-m="${m}" aria-label="${potion(m)}">${flask(m)}</button>`).join('');
+  $('tray').style.cssText=$('bases').style.cssText=`--n:${n};--c:${cols(n)}`;
+  $('tray').innerHTML=tray.map((m,i)=>`<button data-i="${i}" aria-pressed="${i===at}" aria-label="Slot ${i+1}, ${m?name(m):'empty'}">${flask(m)}</button>`).join('');
+  $('bases').innerHTML=S.set.map(i=>`<button data-b="${i}" style="background:${INK[i]}" aria-label="${ING[i][0]}"${!S.self&&c0===i?' disabled':''}>${icon(i)}</button>`).join('');
+  $('go').disabled=!ready();
+  $('clear').disabled=!tray.some(Boolean);
+  if(scroll)$('main').scrollTop=$('main').scrollHeight;
+}
+function next(){const {tray,at,n}=S;for(let d=1;d<=n;d++){const i=(at+d)%n;if(!full(tray[i])){S.at=i;return}}}
+function put(m){if(S.done)return;S.tray[S.at]=m;next();draw()}
+function base(b){
+  if(S.done||!S.set.includes(b))return;
+  const c=S.tray[S.at];
+  if(c&&c.length===1&&c[0]===b&&!S.self)return;
+  if(c&&c.length===1)put([c[0],b].sort((x,y)=>x-y));
+  else{S.tray[S.at]=[b];draw()}
+}
+function erase(){if(!S.tray[S.at]&&S.at>0)S.at--;S.tray[S.at]=null;draw()}
+// The last guess stays in the bar, so it can't be sent again until something changes.
+function ready(){const g=S.guesses[S.guesses.length-1];return S.tray.every(full)&&!(g&&g.every((m,i)=>same(m,S.tray[i])))}
+function guess(){
+  if(S.done||!ready())return;
+  S.guesses.push(S.tray);
+  if(judge(S.code,S.tray,S.swap).every(f=>f==='yes')){S.done='won';S.news=S.code.filter(m=>!isFound(m));S.found.push(...S.news.map(m=>m.join()));const b=bestKey(S.n,S);S.best[b]=Math.min(S.best[b]||1e9,S.guesses.length)}
+  S.tray=S.tray.slice();S.at=0;draw(true);
+}
+function fresh(n,view,o){
+  pick=n;
+  const found=S?S.found:[], set=pickSet(n,o.self,found);
+  S={n,set,found,news:[],view,self:o.self,swap:o.swap,opt,code:makeCode(set,o.self),guesses:[],tray:Array(n).fill(null),at:0,done:'',best:S?S.best:{}};
+  draw();
+}
+function go(view){S.view=view;if(view==='menu')pick=S.n;draw(true)}
+
+$('art').innerHTML=[[0,5],[1,6],[2,2],[4,7]].map(flask).join('');
+// Guide: fill in the pictures, then keep the dots and buttons in step with the page in view.
+{
+  const each=(k,f)=>document.querySelectorAll(`#pages [data-${k}]`).forEach(e=>f(e,e.dataset[k]));
+  const nums=t=>t.split(',').map(Number);
+  each('f',(e,v)=>e.innerHTML=flask(nums(v)));
+  each('d',e=>e.innerHTML=dark);
+  each('i',(e,v)=>{e.style.background=INK[v];e.innerHTML=icon(v)});
+  each('m',(e,v)=>e.innerHTML=badge(...v.split(':')));
+  each('c',(e,v)=>{const [f,m]=v.split(':');e.className='cell '+f;e.innerHTML=flask(nums(m))+FB[f][0]});
+}
+const pages=$('pages'), LAST=pages.children.length-1;
+let page=0;
+$('dots').innerHTML=[...pages.children].map((p,i)=>`<button data-p="${i}" aria-label="Page ${i+1}, ${p.querySelector('h2').textContent}"></button>`).join('');
+function mark(){
+  page=Math.min(LAST,Math.max(0,Math.round(pages.scrollLeft/(pages.clientWidth||1))));
+  [...$('dots').children].forEach((d,i)=>d.setAttribute('aria-current',i===page));
+  $('prev').disabled=page===0;$('nextPage').textContent=page===LAST?'Got it':'Next';
+}
+function turn(i,jump){pages.scrollTo({left:Math.min(LAST,Math.max(0,i))*pages.clientWidth,behavior:jump||matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})}
+function openRules(){$('rules').showModal();turn(0,true);mark()}
+pages.addEventListener('scroll',mark,{passive:true});
+$('dots').onclick=e=>{const b=e.target.closest('[data-p]');if(b)turn(+b.dataset.p)};
+$('prev').onclick=()=>turn(page-1);
+$('nextPage').onclick=()=>page===LAST?$('rules').close():turn(page+1);
+$('rules').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();turn(page+(e.key==='ArrowRight'?1:-1))}});
+$('sizes').onclick=e=>{const b=e.target.closest('[data-n]');if(b){pick=+b.dataset.n;draw()}};
+$('new').onclick=()=>fresh(pick,'game',opt);
+$('again').onclick=()=>fresh(S.n,'game',S);
+$('optSelf').onclick=()=>{opt.self=!opt.self;draw()};
+$('optSwap').onclick=()=>{opt.swap=!opt.swap;draw()};
+$('resume').onclick=()=>go('game');
+$('back').onclick=$('toMenu').onclick=()=>go('menu');
+$('rulesBtn').onclick=$('rulesBtn2').onclick=openRules;
+$('skip').onclick=()=>$('rules').close();
+for(const id of ['rules','card'])$(id).onclick=e=>{const r=$(id).getBoundingClientRect();if(e.target===$(id)&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))$(id).close()};
+$('cardClose').onclick=()=>$('card').close();
+$('bookBtn').onclick=()=>{only=-1;S.view='book';draw();$('shelves').scrollTop=0};
+$('bookBack').onclick=()=>{S.view='menu';draw()};
+$('pickBase').onclick=e=>{const b=e.target.closest('[data-b]');if(b){only=only===+b.dataset.b?-1:+b.dataset.b;draw()}};
+$('all').onclick=$('news').onclick=e=>{const b=e.target.closest('[data-m]');if(b)openCard(b.dataset.m.split(',').map(Number))};
+$('tray').onclick=e=>{const b=e.target.closest('[data-i]');if(b){S.at=+b.dataset.i;draw()}};
+$('bases').onclick=e=>{const b=e.target.closest('[data-b]');if(b)base(+b.dataset.b)};
+$('board').onclick=e=>{const b=e.target.closest('[data-m]');if(b)put(b.dataset.m.split(',').map(Number))};
+$('clear').onclick=()=>{S.tray.fill(null);S.at=0;draw()};
+$('reveal').onclick=()=>{S.done='lost';go('game')};
+$('go').onclick=guess;
+addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||$('rules').open||S.view!=='game'||S.done)return;
+  if(/^[0-9]$/.test(e.key))base(S.set[(+e.key+9)%10]);
+  else if(e.key==='Backspace'){e.preventDefault();erase()}
+  else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){S.at=(S.at+(e.key==='ArrowLeft'?S.n-1:1))%S.n;draw()}
+  else if(e.key==='Enter'&&(e.target===document.body||!e.target.closest('button')))guess();
+});
+
+const ok=d=>d&&d.n>=3&&d.n<=10&&Array.isArray(d.code)&&d.code.length===d.n&&Array.isArray(d.guesses)&&Array.isArray(d.tray)&&d.best;
+function start(d){
+  if(!ok(d)){try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){d=null}}
+  if(ok(d)){S=d;S.view=S.view||'game';S.found=S.found||(S.done==='won'?S.code.map(m=>m.join()):[]);S.news=S.news||[];S.set=S.set||ALL.slice(0,S.n);S.self=S.self!==false;S.swap=S.swap!==false;opt=S.opt=Object.assign(opt,S.opt);pick=S.n;draw(true)}else fresh(4,'menu',opt);
+}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>S);
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
+}
+</script>
+</body>
+</html>
