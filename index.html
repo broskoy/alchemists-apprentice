@@ -117,6 +117,11 @@ footer{background:var(--deep);padding:12px 16px 14px;border-radius:20px 20px 0 0
 <style>
 #book{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)}
 #book h2{margin:0;font-size:22px}
+#backupBtn{padding:0 6px}
+#backup label{display:block;font-weight:700;margin:16px 0 6px}
+#backup textarea{display:block;width:100%;height:76px;resize:none;border:0;border-radius:10px;padding:10px;margin-bottom:8px;background:var(--wall);color:var(--ink);font:500 16px/1.4 ui-monospace,Menlo,monospace;word-break:break-all}
+#backup button{margin-bottom:0}
+#backupNote{min-height:24px;font-weight:700}
 #shelves{overflow-y:auto;padding:14px 16px 24px}
 #pickBase{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 #pickBase button{padding:4px;min-height:50px;border:3px solid transparent}
@@ -132,7 +137,7 @@ footer{background:var(--deep);padding:12px 16px 14px;border-radius:20px 20px 0 0
 .bases svg{width:32px;margin:auto}
 </style>
 <div id="book" hidden>
-  <header><div class="wrap"><button id="bookBack">Menu</button><h2>Potion book</h2><span></span></div></header>
+  <header><div class="wrap"><button id="bookBack">Menu</button><h2>Potion book</h2><button id="backupBtn">Backup</button></div></header>
   <div id="shelves"><div class="wrap">
     <div id="pickBase"></div>
     <p id="about" aria-live="polite"></p>
@@ -206,6 +211,14 @@ dialog button{width:100%}
   <div id="dots"></div>
   <div id="turn" class="two"><button id="prev">Back</button><button id="nextPage" class="hot" autofocus>Next</button></div>
   <button id="skip" aria-label="Close">✕</button>
+</dialog>
+<dialog id="backup" aria-labelledby="backupTitle">
+  <h2 id="backupTitle">Backup</h2>
+  <p>Your medals and potions as a short code. Use it to move them to another device or browser.</p>
+  <label for="codeOut">Your code</label><textarea id="codeOut" readonly></textarea><button id="codeCopy">Copy code</button>
+  <label for="codeIn">Load a code</label><textarea id="codeIn" placeholder="Paste it here" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><button id="codeLoad">Add to my progress</button>
+  <p id="backupNote" role="status"></p>
+  <button id="backupClose" class="hot">Close</button>
 </dialog>
 <dialog id="card" aria-labelledby="cardName">
   <div id="cardArt"></div><h2 id="cardName"></h2><p id="cardMix"></p>
@@ -389,7 +402,36 @@ $('resume').onclick=()=>go('game');
 $('back').onclick=$('toMenu').onclick=()=>go('menu');
 $('rulesBtn').onclick=$('rulesBtn2').onclick=openRules;
 $('skip').onclick=()=>$('rules').close();
-for(const id of ['rules','card'])$(id).onclick=e=>{const r=$(id).getBoundingClientRect();if(e.target===$(id)&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))$(id).close()};
+// Backup code: AA1, then the 55 found potions as bits in hex, then the best score of each size and option pair in base 36.
+const KEYS=[[1,1],[0,1],[1,0],[0,0]].flatMap(([self,swap])=>[3,4,5,6,7,8,9,10].map(n=>bestKey(n,{self,swap})));
+function exportCode(){
+  const bits=allMixes(ALL,true).map(m=>isFound(m)?1:0).join('')+'0';
+  return 'AA1-'+bits.match(/.{4}/g).map(b=>parseInt(b,2).toString(16)).join('')+'-'+KEYS.map(k=>Math.min(35,S.best[k]||0).toString(36)).join('');
+}
+// Loading only ever adds: found potions are combined and the better score wins.
+function importCode(text){
+  const t=/^AA1-([0-9a-f]{14})-([0-9a-z]{32})$/i.exec(text.replace(/\s/g,''));
+  if(!t)return null;
+  const bits=[...t[1]].map(c=>parseInt(c,16).toString(2).padStart(4,'0')).join('');
+  let potions=0,scores=0;
+  allMixes(ALL,true).forEach((m,i)=>{if(bits[i]==='1'&&!isFound(m)){S.found.push(m.join());potions++}});
+  KEYS.forEach((k,i)=>{const v=parseInt(t[2][i],36);if(v&&(!S.best[k]||v<S.best[k])){S.best[k]=v;scores++}});
+  return {potions,scores};
+}
+const say=t=>$('backupNote').textContent=t, some=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+$('backupBtn').onclick=()=>{$('codeOut').value=exportCode();$('codeIn').value='';say('');$('backup').showModal();$('backup').scrollTop=0};
+$('codeCopy').onclick=async()=>{
+  try{await navigator.clipboard.writeText($('codeOut').value);say('Copied.')}
+  catch(e){$('codeOut').focus();$('codeOut').select();say('Couldn’t copy by itself. The code is selected, so copy it from there.')}
+};
+$('codeLoad').onclick=()=>{
+  const r=importCode($('codeIn').value);
+  if(!r)return say('That code doesn’t look right. Check that all of it was copied.');
+  $('codeOut').value=exportCode();draw();
+  say(r.potions||r.scores?`Added ${some(r.potions,'potion')} and ${some(r.scores,'better score')}.`:'You already have everything in that code.');
+};
+$('backupClose').onclick=()=>$('backup').close();
+for(const id of ['rules','card','backup'])$(id).onclick=e=>{const r=$(id).getBoundingClientRect();if(e.target===$(id)&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))$(id).close()};
 $('cardClose').onclick=()=>$('card').close();
 $('bookBtn').onclick=()=>{only=-1;S.view='book';draw();$('shelves').scrollTop=0};
 $('bookBack').onclick=()=>{S.view='menu';draw()};
