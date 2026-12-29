@@ -24,8 +24,8 @@
       href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@500;700;800&display=swap"
     />
     <!-- Raise both version numbers with every change, so browsers never mix old and new files. -->
-    <link rel="stylesheet" href="style.css?v=9" />
-    <script src="script.js?v=9" defer></script>
+    <link rel="stylesheet" href="style.css?v=10" />
+    <script src="script.js?v=10" defer></script>
   </head>
   <body>
     <div id="menu">
@@ -62,15 +62,11 @@
             <div id="tray" class="slots"></div>
             <div id="bases" class="bases"></div>
             <div class="acts">
-              <button id="back" aria-label="Menu">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5M10 20v-5.5h4V20" />
-                </svg>
+              <button id="back" class="icon" aria-label="Menu">
+                <svg><use href="#home" /></svg>
               </button>
-              <button id="clear" aria-label="Clear">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M4 6.5h16M9 6.5V4h6v2.5M6 6.5 7 20h10l1-13.5M10 10.5v6M14 10.5v6" />
-                </svg>
+              <button id="clear" class="icon" aria-label="Clear">
+                <svg><use href="#trash" /></svg>
               </button>
               <button id="go" class="hot">Guess</button>
             </div>
@@ -89,7 +85,9 @@
     <div id="book" hidden>
       <header>
         <div class="wrap">
-          <button id="bookBack">Menu</button>
+          <button id="bookBack" class="icon" aria-label="Menu">
+            <svg><use href="#home" /></svg>
+          </button>
           <h2>Potion book</h2>
           <span></span>
         </div>
@@ -103,6 +101,15 @@
       </div>
     </div>
 
+    <dialog id="welcome" aria-labelledby="welcomeTitle" tabindex="-1" autofocus>
+      <h2 id="welcomeTitle">Dear apprentice,</h2>
+      <p>I have gone on vacation, so you are in charge of the shop until I return.</p>
+      <p>I left you my guide to get you started. Make sure to read it before you mix anything!</p>
+      <p class="signed">The Alchemist</p>
+      <div class="two">
+        <button data-close>Later</button><button id="readGuide" class="hot">Read guide</button>
+      </div>
+    </dialog>
     <dialog id="rules" aria-label="Guide">
       <div id="pages" tabindex="-1">
         <section>
@@ -250,6 +257,12 @@
       <clipPath id="flask-shape">
         <path d="M15 3h10v13c7 2 12 7 12 14 0 9-7 15-17 15S3 39 3 30c0-7 5-12 12-14z" />
       </clipPath>
+      <symbol id="home" viewBox="0 0 24 24">
+        <path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5M10 20v-5.5h4V20" />
+      </symbol>
+      <symbol id="trash" viewBox="0 0 24 24">
+        <path d="M4 6.5h16M9 6.5V4h6v2.5M6 6.5 7 20h10l1-13.5M10 10.5v6M14 10.5v6" />
+      </symbol>
     </svg>
   </body>
 </html>

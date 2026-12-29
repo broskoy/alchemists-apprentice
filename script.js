@@ -155,13 +155,13 @@ const STORAGE_KEY = 'alchemists-apprentice';
 //   code, guesses, tray (current guess), at (selected slot), done: '', 'won' or 'lost'
 //   self, swap: options of this game  opt: options for the next game
 //   found: potions in the book        news: potions found by the last win    best: best score by size
-//   guideRead: true once the last page of the guide has been seen. New players can't start before that.
+//   welcomed: true once the alchemist's note has been closed. It only shows on the first visit.
 let state;
 let chosenSize = 4;
 let bookFilter = null;
 
 function newGame(size, view, { self, swap }) {
-  const { found = [], best = {}, opt = { self: true, swap: true }, guideRead = false } = state ?? {};
+  const { found = [], best = {}, opt = { self: true, swap: true }, welcomed = false } = state ?? {};
   const set = pickIngredients(size, self, found);
   chosenSize = size;
   state = {
@@ -173,7 +173,7 @@ function newGame(size, view, { self, swap }) {
     opt,
     found,
     best,
-    guideRead,
+    welcomed,
     code: shuffle(potionsFrom(set, self)).slice(0, size),
     guesses: [],
     tray: Array(size).fill(null),
@@ -200,8 +200,8 @@ function load() {
     const valid =
       SIZES.includes(saved?.n) && saved.code?.length === saved.n && saved.set && saved.found && saved.best;
     if (!valid) return null;
-    // Saves from before guideRead existed: anyone who has found a potion knows how to play.
-    saved.guideRead ??= saved.found.length > 0;
+    // Saves from before the note existed: anyone who has found a potion doesn't need it.
+    saved.welcomed ??= saved.found.length > 0;
     return saved;
   } catch {
     return null;
@@ -548,7 +548,6 @@ function loadCode() {
     setBackupNote('That code doesn’t look right. Check that all of it was copied.');
     return;
   }
-  state.guideRead = true;
   $('codeOut').value = exportCode();
   draw();
   setBackupNote(
@@ -563,7 +562,6 @@ function loadCode() {
 const pages = $('pages');
 const lastPage = pages.children.length - 1;
 let currentPage = 0;
-let startAfterGuide = false;
 
 // The pictures in the guide are written as data attributes in the HTML.
 function drawGuide() {
@@ -595,12 +593,7 @@ function updateGuide() {
   currentPage = Math.round(pages.scrollLeft / (pages.clientWidth || 1));
   [...$('dots').children].forEach((dot, i) => dot.setAttribute('aria-current', i === currentPage));
   $('prev').disabled = currentPage === 0;
-  const finish = startAfterGuide ? 'Start' : 'Got it';
-  $('nextPage').textContent = currentPage === lastPage ? finish : 'Next';
-  if (currentPage === lastPage && !state.guideRead) {
-    state.guideRead = true;
-    save();
-  }
+  $('nextPage').textContent = currentPage === lastPage ? 'Got it' : 'Next';
 }
 
 function turnTo(page, behavior = 'smooth') {
@@ -612,24 +605,6 @@ function openGuide() {
   $('rules').showModal();
   turnTo(0, 'instant');
   updateGuide();
-}
-
-function nextGuidePage() {
-  if (currentPage < lastPage) {
-    turnTo(currentPage + 1);
-    return;
-  }
-  $('rules').close();
-  if (startAfterGuide) newGame(chosenSize, 'game', state.opt);
-}
-
-function start() {
-  if (state.guideRead) {
-    newGame(chosenSize, 'game', state.opt);
-  } else {
-    startAfterGuide = true;
-    openGuide();
-  }
 }
 
 // ---------- Events ----------
@@ -649,7 +624,16 @@ onPick('sizes', 'size', (value) => {
   chosenSize = Number(value);
   draw();
 });
-onClick('new', start);
+onClick('readGuide', () => {
+  $('welcome').close();
+  openGuide();
+});
+$('welcome').addEventListener('close', () => {
+  state.welcomed = true;
+  save();
+});
+
+onClick('new', () => newGame(chosenSize, 'game', state.opt));
 onClick('resume', () => show('game'));
 onClick('reveal', giveUp);
 onClick('rulesBtn', openGuide);
@@ -692,8 +676,7 @@ onClick('codeLoad', loadCode);
 pages.addEventListener('scroll', updateGuide, { passive: true });
 onPick('dots', 'page', (value) => turnTo(Number(value)));
 onClick('prev', () => turnTo(currentPage - 1));
-onClick('nextPage', nextGuidePage);
-$('rules').addEventListener('close', () => (startAfterGuide = false));
+onClick('nextPage', () => (currentPage === lastPage ? $('rules').close() : turnTo(currentPage + 1)));
 $('rules').addEventListener('keydown', (event) => {
   const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
   if (!step) return;
@@ -747,3 +730,4 @@ if (state) {
 } else {
   newGame(chosenSize, 'menu', { self: true, swap: true });
 }
+if (!state.welcomed) $('welcome').showModal();

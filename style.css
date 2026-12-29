@@ -187,7 +187,7 @@ header {
 }
 header .wrap {
   display: grid;
-  grid-template-columns: 76px 1fr 76px;
+  grid-template-columns: 50px 1fr 50px;
   align-items: center;
   text-align: center;
 }
@@ -304,15 +304,17 @@ footer {
 }
 .acts {
   display: grid;
-  grid-template-columns: 50px 50px 1fr;
+  grid-template-columns: auto auto 1fr;
   gap: 8px;
 }
-.acts button {
-  min-height: 50px;
+.icon {
+  width: 50px;
+  height: 50px;
   padding: 0;
 }
-.acts svg {
+.icon svg {
   width: 26px;
+  height: 26px;
   margin: auto;
   fill: none;
   stroke: currentColor;
@@ -694,4 +696,19 @@ h3 {
 #backupNote {
   min-height: 24px;
   font-weight: 700;
+}
+
+/* ---------- Welcome note ---------- */
+
+#welcome {
+  max-width: 380px;
+  outline: none;
+}
+#welcome .signed {
+  font:
+    400 20px/1.2 Caprasimo,
+    Georgia,
+    serif;
+  text-align: right;
+  margin: 18px 0 20px;
 }
