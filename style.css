@@ -84,7 +84,8 @@ svg {
 
 /* ---------- Menu ---------- */
 
-/* Sizes in cqh follow the height of the menu, so it fills tall screens and still fits short ones. */
+/* Sizes in cqh follow the height of the menu, so it fills tall screens and still fits short ones.
+   Any height left over is shared between the edges and the space around the title. */
 #menu {
   container-type: size;
   height: 100%;
@@ -96,7 +97,9 @@ svg {
   margin: auto;
   width: 100%;
   max-width: 440px;
-  display: grid;
+  min-height: min(100cqh, 760px);
+  display: flex;
+  flex-direction: column;
   gap: clamp(8px, 4cqh - 12.5px, 18px);
   padding-block: clamp(14px, 6cqh - 19px, 24px);
 }
@@ -105,10 +108,11 @@ h1 {
     400 clamp(30px, 11cqh - 31px, 46px) / 1.05 Caprasimo,
     Georgia,
     serif;
-  margin: 0;
+  margin: auto 0;
   text-align: center;
 }
 #art {
+  margin-top: auto;
   display: grid;
   grid-template-columns: repeat(4, clamp(32px, 20cqh - 78px, 64px));
   justify-content: center;
@@ -145,6 +149,9 @@ h2 {
 #sizes svg {
   width: clamp(38px, 4cqh + 15px, 44px);
   margin: auto;
+}
+#new {
+  margin-bottom: auto;
 }
 .big {
   min-height: 54px;
