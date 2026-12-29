@@ -702,6 +702,9 @@ h3 {
 
 #welcome {
   max-width: 380px;
+}
+/* The heading takes the first focus, so no button is outlined when the note opens. */
+#welcomeTitle {
   outline: none;
 }
 #welcome .signed {
