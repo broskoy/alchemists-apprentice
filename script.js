@@ -284,7 +284,6 @@ function drawMenu() {
   const { n, guesses, tray, done, best } = state;
   const inProgress = !done && (guesses.length > 0 || tray.some(Boolean));
   $('saved').hidden = !inProgress;
-  $('tagline').hidden = inProgress;
   $('savedText').textContent = `Size ${n} in progress, guess ${guesses.length + 1}`;
   $('new').textContent = inProgress ? 'Start a new game' : 'Start';
   $('sizes').innerHTML = SIZES.map((size) => {
