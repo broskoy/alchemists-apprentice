@@ -24,8 +24,8 @@
       href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@500;700;800&display=swap"
     />
     <!-- Raise both version numbers with every change, so browsers never mix old and new files. -->
-    <link rel="stylesheet" href="style.css?v=11" />
-    <script src="script.js?v=11" defer></script>
+    <link rel="stylesheet" href="style.css?v=12" />
+    <script src="script.js?v=12" defer></script>
   </head>
   <body>
     <div id="menu">
@@ -101,7 +101,7 @@
       </div>
     </div>
 
-    <dialog id="welcome" aria-labelledby="welcomeTitle">
+    <dialog id="welcome" class="note" aria-labelledby="welcomeTitle">
       <h2 id="welcomeTitle" tabindex="-1" autofocus>Dear apprentice,</h2>
       <p>I have gone on vacation, so you are in charge of the shop until I return.</p>
       <p>I left you my guide to get you started. Make sure to read it before you mix anything!</p>
@@ -109,6 +109,13 @@
       <div class="two">
         <button data-close>Later</button><button id="readGuide" class="hot">Read guide</button>
       </div>
+    </dialog>
+    <dialog id="ending" class="note" aria-labelledby="endingTitle">
+      <h2 id="endingTitle" tabindex="-1" autofocus>Dear alchemist,</h2>
+      <p>I came back from vacation to a full potion book. All 55 of them!</p>
+      <p>I can’t call you an apprentice anymore. The shop is yours now, so I am going back to the beach.</p>
+      <p class="signed">The Retired Alchemist</p>
+      <button data-close class="hot big">Back to the shop</button>
     </dialog>
     <dialog id="rules" aria-label="Guide">
       <div id="pages" tabindex="-1">

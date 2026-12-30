@@ -698,16 +698,16 @@ h3 {
   font-weight: 700;
 }
 
-/* ---------- Welcome note ---------- */
+/* ---------- Notes from the alchemist ---------- */
 
-#welcome {
+.note {
   max-width: 380px;
 }
-/* The heading takes the first focus, so no button is outlined when the note opens. */
-#welcomeTitle {
+/* The heading takes the first focus, so no button is outlined when a note opens. */
+.note h2 {
   outline: none;
 }
-#welcome .signed {
+.note .signed {
   font:
     400 20px/1.2 Caprasimo,
     Georgia,

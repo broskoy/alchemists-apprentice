@@ -439,6 +439,9 @@ function canGuess() {
   return tray.every(isFull) && !last?.every((potion, i) => isSame(potion, tray[i]));
 }
 
+// How long the winning row stays in view before the ending note covers it.
+const ENDING_DELAY = 1500;
+
 function submitGuess() {
   if (!canGuess()) return;
   const { n, code, tray, guesses, found, best } = state;
@@ -448,6 +451,10 @@ function submitGuess() {
     state.news = code.filter((potion) => !isFound(potion));
     found.push(...state.news.map((potion) => potion.join()));
     best[n] = Math.min(best[n] ?? Infinity, guesses.length);
+    // The last missing potion can only be found once, so this note only shows once.
+    if (state.news.length > 0 && found.length === ALL_POTIONS.length) {
+      setTimeout(() => $('ending').showModal(), ENDING_DELAY);
+    }
   }
   state.at = 0;
   draw({ scroll: true });
