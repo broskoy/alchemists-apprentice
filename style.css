@@ -700,18 +700,23 @@ h3 {
 
 /* ---------- Notes from the alchemist ---------- */
 
+/* Written like a letter: one plain italic text, where only the alignment sets the signature apart. */
 .note {
   max-width: 380px;
 }
-/* The heading takes the first focus, so no button is outlined when a note opens. */
+.note h2,
+.note p {
+  font:
+    italic 500 17px/1.5 Figtree,
+    system-ui,
+    sans-serif;
+  margin: 0 0 14px;
+}
+/* The greeting takes the first focus, so no button is outlined when a note opens. */
 .note h2 {
   outline: none;
 }
 .note .signed {
-  font:
-    400 20px/1.2 Caprasimo,
-    Georgia,
-    serif;
   text-align: right;
-  margin: 18px 0 20px;
+  margin-bottom: 20px;
 }
